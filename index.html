@@ -2326,6 +2326,7 @@ const Q=[["Hvor meget føles vi som ét kontor i dag?","1 = tre adskilte teams �
 ["Hvad vil du selv kunne bidrage med?","En lille ting er nok."]];
 const $=x=>document.getElementById(x),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const knap=(x,f,c="l")=>{const b=el("button",x,c);b.onclick=f;return b};
+let skalaMaerke="";try{skalaMaerke=localStorage.skala||""}catch(e){}
 const V=location.hash==="#vaert";let kode="",enhed,i=0,svar=[],vis=!V,aaben=null,sidst="",kladde={};
 try{enhed=localStorage.enhed}catch(e){}
 if(!enhed){enhed=Date.now().toString(36)+Math.random().toString(36).slice(2);try{localStorage.enhed=enhed}catch(e){}}
@@ -2337,7 +2338,7 @@ function felt(tekst,noegle,til){const d=el("div"),a=el("input");a.maxLength=280;
  const b=knap("Send",send,"");a.onkeydown=e=>{if(e.key==="Enter")send()};d.append(a,b);return d}
 function side(){const q=Q[i];$("nr").textContent="Spørgsmål "+(i+1)+" af "+Q.length;$("t").textContent=q[0];$("h").textContent=q[1];$("p").textContent=(i+1)+" / "+Q.length;
  $("f").disabled=i===0;$("n").disabled=i===Q.length-1;const I=$("ind");I.textContent="";aaben=null;sidst="";
- if(!V){if(i===0){const s=el("div",null,"s");for(let v=1;v<=5;v++)s.append(knap(v,async()=>{let f;try{f=localStorage.skala}catch(e){}if(f)return $("h").textContent="Du har allerede svaret ✓";if(await gør("send_svar",{spm:0,indhold:String(v),til:null})){try{localStorage.skala=1}catch(e){}$("h").textContent="Tak ✓"}}));I.append(s)}else I.append(felt("Skriv dit svar (anonymt)","q"+i,null))}
+ if(!V){if(i===0){const s=el("div",null,"s");for(let v=1;v<=5;v++)s.append(knap(v,async()=>{if(!await hent())return;if(svar.some(a=>a.q===0&&String(a.id)===skalaMaerke))return $("h").textContent="Du har allerede svaret ✓";if(await gør("send_svar",{spm:0,indhold:String(v),til:null})){const m=svar.find(a=>a.q===0);skalaMaerke=m?String(m.id):"";try{localStorage.skala=skalaMaerke}catch(e){}$("h").textContent="Tak ✓"}}));I.append(s)}else I.append(felt("Skriv dit svar (anonymt)","q"+i,null))}
  liste()}
 function liste(){const her=svar.filter(a=>a.q===i),sig=JSON.stringify([i,vis,aaben,her]);if(sig===sidst)return;
  // undgå at tegne om, mens der skrives en uddybning
