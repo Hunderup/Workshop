@@ -1,18 +1,19 @@
 <!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tre teams – ét kontor</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,sans-serif;background:#f4f6f5;color:#16302b}
+*{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,sans-serif;background:#E3F3FA;color:#254A74}
 main{max-width:600px;margin:auto;padding:16px 16px 110px}h1{font-size:24px;margin:6px 0}p{margin:6px 0}
-button{font:inherit;border:0;border-radius:9px;padding:10px 14px;background:#17695a;color:#fff;cursor:pointer}button.l{background:#dfe8e5;color:#16302b}button:disabled{opacity:.35}
-input{font:inherit;width:100%;padding:12px;border:2px solid #cfdcd8;border-radius:9px;margin:8px 0}
+button{font:inherit;border:0;border-radius:9px;padding:10px 14px;background:#254A74;color:#fff;cursor:pointer}button.l{background:#BFDEF0;color:#254A74}button:disabled{opacity:.35}
+input{font:inherit;width:100%;padding:12px;border:2px solid #BFDEF0;border-radius:9px;margin:8px 0}
 .k{break-inside:avoid;background:#fff;border-radius:12px;padding:14px;margin:0 0 12px;overflow-wrap:anywhere}.k.x{opacity:.35}
-.u{border-left:4px solid #6fd3ba;padding-left:10px;margin:8px 0}.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.r button{font-size:14px;padding:6px 10px}
+.u{border-left:4px solid #0086CC;padding-left:10px;margin:8px 0}.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.r button{font-size:14px;padding:6px 10px}
 .s{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0;text-align:center}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 16px;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 #side{display:none}#st{color:#a33;min-height:1.4em}
-body.v{background:#102a26;color:#f2f7f5;font-size:20px}.v main{max-width:none;margin-right:300px;padding:28px 36px 100px}.v h1{font-size:clamp(28px,3.2vw,48px)}.v #liste{columns:340px;column-gap:14px}.v .k{color:#16302b}
-.v #side{display:block;position:fixed;right:0;top:0;bottom:0;width:300px;background:#fff;color:#16302b;padding:24px;text-align:center;overflow-wrap:anywhere}.v nav{right:300px;background:#0a1d1a}#qr svg{width:100%;height:auto}
+body.v{background:#254A74;color:#fff;font-size:20px}.v main{max-width:none;margin-right:300px;padding:28px 36px 100px}.v h1{font-size:clamp(28px,3.2vw,48px)}.v #liste{columns:340px;column-gap:14px}.v .k{color:#254A74}
+.v #side{display:block;position:fixed;right:0;top:0;bottom:0;width:300px;background:#fff;color:#254A74;padding:24px;text-align:center;overflow-wrap:anywhere}.v nav{right:300px;background:#1b3757}#qr svg{width:100%;height:auto}
+#logo{display:block;max-width:220px;max-height:70px;margin:0 0 14px;background:#fff;padding:8px;border-radius:6px}.v #n{background:#0086CC}.v nav{border-top:4px solid #F39200}input:focus{outline:3px solid #0086CC;outline-offset:1px}
 </style></head><body>
-<main><p id="nr"></p><h1 id="t"></h1><p id="h"></p><div id="ind"></div><p id="st" role="status"></p><div id="liste"></div></main>
+<main><img id="logo" src="logo.png" alt="Færdselsstyrelsen" onerror="this.remove()"><p id="nr"></p><h1 id="t"></h1><p id="h"></p><div id="ind"></div><p id="st" role="status"></p><div id="liste"></div></main>
 <div id="side"><h2>Scan og svar</h2><div id="qr"></div><p id="url"></p></div>
 <nav><button class="l" id="f">← Forrige</button><span id="p"></span><button id="n">Næste →</button></nav>
 <script>// qrcode-generator, (c) Kazuhiko Arase, MIT-licens
