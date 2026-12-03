@@ -12,8 +12,11 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 16px;dis
 body.v{background:#254A74;color:#fff;font-size:20px}.v main{max-width:none;margin-right:300px;padding:28px 36px 100px}.v h1{font-size:clamp(28px,3.2vw,48px)}.v #liste{columns:340px;column-gap:14px}.v .k{color:#254A74}
 .v #side{display:block;position:fixed;right:0;top:0;bottom:0;width:300px;background:#fff;color:#254A74;padding:24px;text-align:center;overflow-wrap:anywhere}.v nav{right:300px;background:#1b3757}#qr svg{width:100%;height:auto}
 #logo{display:block;max-width:220px;max-height:70px;margin:0 0 14px;background:#fff;padding:8px;border-radius:6px}.v #n{background:#0086CC}.v nav{border-top:4px solid #F39200}input:focus{outline:3px solid #0086CC;outline-offset:1px}
+.o h2{font-size:21px;margin:0 0 8px}.o li{margin:4px 0}.o small{display:block;opacity:.75}
+.v.ops #liste{columns:auto}.v.ops #side{display:none}.v.ops main{margin:0 auto;max-width:1100px}.v.ops nav{right:0}#akt{break-inside:avoid}.o ol{margin:6px 0}.a{display:grid;grid-template-columns:3fr 1.3fr 1fr;gap:10px}.a input{margin:4px 0;font-size:17px}.v #akt h2{margin:14px 0 4px}
+@media print{@page{margin:14mm}body.v{background:#fff;color:#254A74;font-size:12pt}.v main,.v.ops main{margin:0;padding:0;max-width:none}.o{padding:8px 12px;margin-bottom:8px}.o h2{font-size:13pt}.v h1{margin:0}.v nav,.v #side,#st{display:none!important}.v h1{font-size:22pt}.v .k{border:1px solid #BFDEF0;break-inside:avoid}.a input{font-size:11pt;border-width:1px;padding:6px}}
 </style></head><body>
-<main><img id="logo" src="logo.png" alt="Færdselsstyrelsen" onerror="this.remove()"><p id="nr"></p><h1 id="t"></h1><p id="h"></p><div id="ind"></div><p id="st" role="status"></p><div id="liste"></div></main>
+<main><img id="logo" src="logo.png" alt="Færdselsstyrelsen" onerror="this.remove()"><p id="nr"></p><h1 id="t"></h1><p id="h"></p><div id="ind"></div><p id="st" role="status"></p><div id="liste"></div><div id="akt"></div></main>
 <div id="side"><h2>Scan og svar</h2><div id="qr"></div><p id="url"></p></div>
 <nav><button class="l" id="f">← Forrige</button><span id="p"></span><button id="n">Næste →</button></nav>
 <script>// qrcode-generator, (c) Kazuhiko Arase, MIT-licens
@@ -2325,6 +2328,7 @@ const Q=[["Hvor meget føles vi som ét kontor i dag?","1 = tre adskilte teams �
 ["Hvad virker ikke så godt?","Beskriv situationen, ikke personen."],
 ["Hvad kan vi gøre bedre?","Konkrete forslag til de næste 3 måneder."],
 ["Hvad vil du selv kunne bidrage med?","En lille ting er nok."]];
+if(location.hash==="#vaert")Q.push(["Opsamling","Anonyme svar fra workshoppen. Højst 5 svar pr. spørgsmål, flest stemmer først."]);
 const $=x=>document.getElementById(x),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const knap=(x,f,c="l")=>{const b=el("button",x,c);b.onclick=f;return b};
 let skalaMaerke="";try{skalaMaerke=localStorage.skala||""}catch(e){}
@@ -2337,13 +2341,22 @@ async function gør(navn,data){try{await rpc(navn,data);await hent();return true
 function felt(tekst,noegle,til){const d=el("div"),a=el("input");a.maxLength=280;a.placeholder=tekst;a.value=kladde[noegle]||"";a.oninput=()=>kladde[noegle]=a.value;const q=i;
  const send=async()=>{const v=a.value.trim();if(!v||b.disabled)return;b.disabled=true;if(await gør("send_svar",{spm:q,indhold:v,til})){a.value=kladde[noegle]="";if(til){aaben=null;sidst="";liste()}}b.disabled=false};
  const b=knap("Send",send,"");a.onkeydown=e=>{if(e.key==="Enter")send()};d.append(a,b);return d}
-function side(){const q=Q[i];$("nr").textContent="Spørgsmål "+(i+1)+" af "+Q.length;$("t").textContent=q[0];$("h").textContent=q[1];$("p").textContent=(i+1)+" / "+Q.length;
+function side(){const q=Q[i];$("nr").textContent=i===5?"Tre teams – ét kontor":"Spørgsmål "+(i+1)+" af 5";$("t").textContent=q[0];$("h").textContent=q[1];$("p").textContent=(i+1)+" / "+Q.length;
  $("f").disabled=i===0;$("n").disabled=i===Q.length-1;const I=$("ind");I.textContent="";aaben=null;sidst="";
+ const ops=i===5;document.body.classList.toggle("ops",ops);$("akt").textContent="";if(ops)aftaler();
  if(!V){if(i===0){const s=el("div",null,"s");for(let v=1;v<=5;v++)s.append(knap(v,async()=>{if(!await hent())return;if(svar.some(a=>a.q===0&&String(a.id)===skalaMaerke))return $("h").textContent="Du har allerede svaret ✓";if(await gør("send_svar",{spm:0,indhold:String(v),til:null})){const m=svar.find(a=>a.q===0);skalaMaerke=m?String(m.id):"";try{localStorage.skala=skalaMaerke}catch(e){}$("h").textContent="Tak ✓"}}));I.append(s)}else I.append(felt("Skriv dit svar (anonymt)","q"+i,null))}
  liste()}
-function liste(){const her=svar.filter(a=>a.q===i),sig=JSON.stringify([i,vis,aaben,her]);if(sig===sidst)return;
+function aftaler(){const A=$("akt");A.append(el("h2","Aftaler"));let g=[];try{g=JSON.parse(localStorage.aftaler)||[]}catch(e){}
+ for(let n=0;n<3;n++){const r=el("div",null,"a");["Tiltag "+(n+1),"Ansvarlig","Opfølgningsdato"].forEach((t,m)=>{const f=el("input"),x=n*3+m;f.placeholder=t;f.setAttribute("aria-label",t);f.value=g[x]||"";f.oninput=()=>{g[x]=f.value;try{localStorage.aftaler=JSON.stringify(g)}catch(e){}};r.append(f)});A.append(r)}}
+function opsamling(){const L=$("liste"),syn=svar.filter(a=>!a.skjult&&!(a.parent&&(svar.find(p=>p.id===a.parent)||{}).skjult));
+ const sk=syn.filter(a=>a.q===0).map(a=>+a.tekst),k=el("div",null,"k o");k.append(el("h2",Q[0][0]),el("div",sk.length?"Gennemsnit "+(sk.reduce((x,y)=>x+y,0)/sk.length).toFixed(1).replace(".",",")+" af 5 ("+sk.length+" svar)":"Ingen svar"));
+ if(sk.length)k.append(el("small","Fordeling: "+[1,2,3,4,5].map(v=>v+": "+sk.filter(x=>x===v).length).join("  ·  ")));L.append(k);
+ for(let q=1;q<5;q++){const alle=syn.filter(a=>a.q===q&&!a.parent).sort((a,b)=>b.stemmer-a.stemmer),k=el("div",null,"k o"),o=el("ol");k.append(el("h2",Q[q][0]),el("small",alle.length+" svar i alt"),o);
+  for(const a of alle.slice(0,5)){const li=el("li",a.tekst+(a.stemmer?" ("+a.stemmer+(a.stemmer===1?" stemme)":" stemmer)"):""));for(const u of syn.filter(u=>u.parent===a.id))li.append(el("small","↳ "+u.tekst));o.append(li)}L.append(k)}}
+function liste(){const her=svar.filter(a=>a.q===i),sig=JSON.stringify([i,vis,aaben,i===5?svar:her]);if(sig===sidst)return;
  // undgå at tegne om, mens der skrives en uddybning
  const fokus=document.activeElement;const havde=fokus&&$("liste").contains(fokus)&&fokus.tagName==="INPUT";sidst=sig;const L=$("liste");L.textContent="";L.style.columns="";
+ if(i===5){opsamling();return}
  if(!vis){L.append(el("p",her.length+" svar modtaget. Tryk på Vis svar."));return}
  if(i===0){if(!V)return;L.style.columns="auto";const s=el("div",null,"s");for(let v=1;v<=5;v++){const k=el("div",null,"k");k.append(el("h1",her.filter(a=>a.tekst==v&&!a.skjult).length),el("p",v));s.append(k)}L.append(s);return}
  const top=her.filter(a=>!a.parent);if(V)top.sort((a,b)=>b.stemmer-a.stemmer);else top.reverse();
@@ -2359,7 +2372,7 @@ function csv(){const r=[["Spørgsmål","Svar","Uddybning til","Stemmer","Skjult"
  const t=r.map(x=>x.map(v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(";")).join("\r\n");const l=el("a");l.href=URL.createObjectURL(new Blob(["﻿"+t],{type:"text/csv"}));l.download="workshop-svar.csv";l.click()}
 (async function(){
  if(V){kode=prompt("Værtskode:")||"";document.body.className="v";const url=location.href.split("#")[0],c=qrcode(0,"M");c.addData(url);c.make();$("qr").innerHTML=c.createSvgTag({cellSize:6,margin:12,scalable:true});$("url").textContent=url;
-  document.querySelector("nav").append(knap("Vis/skjul svar",()=>{vis=!vis;liste()}),knap("Hent CSV",csv),knap("Nulstil",()=>confirm("Slet ALLE svar?")&&gør("styr",{vaertskode:kode,handling:"nulstil"})))}
+  document.querySelector("nav").append(knap("Gem som PDF",()=>{if(i!==5)skift(5);setTimeout(()=>print(),300)}),knap("Vis/skjul svar",()=>{vis=!vis;liste()}),knap("Hent CSV",csv),knap("Nulstil",()=>confirm("Slet ALLE svar og aftaler?")&&gør("styr",{vaertskode:kode,handling:"nulstil"}).then(ok=>{if(ok){try{delete localStorage.aftaler}catch(e){}side()}})))}
  side();(async function loop(){if(await hent())setTimeout(loop,2500)})()})();
 addEventListener("hashchange",()=>location.reload());
 </script></body></html>
