@@ -15,6 +15,7 @@ body.v{background:#254A74;color:#fff;font-size:20px}.v main{max-width:none;margi
 .o h2{font-size:21px;margin:0 0 8px}.o li{margin:4px 0}.o small{display:block;opacity:.75}
 .v.ops #liste{columns:auto}.v.ops #side{display:none}.v.ops main{margin:0 auto;max-width:1100px}.v.ops nav{right:0}#akt{break-inside:avoid}.o ol{margin:6px 0}.a{display:grid;grid-template-columns:3fr 1.3fr 1fr;gap:10px}.a input{margin:4px 0;font-size:17px}.v #akt h2{margin:14px 0 4px}
 @media print{@page{margin:14mm}body.v{background:#fff;color:#254A74;font-size:12pt}.v main,.v.ops main{margin:0;padding:0;max-width:none}.o{padding:8px 12px;margin-bottom:8px}.o h2{font-size:13pt}.v h1{margin:0}.v nav,.v #side,#st{display:none!important}.v h1{font-size:22pt}.v .k{border:1px solid #BFDEF0;break-inside:avoid}.a input{font-size:11pt;border-width:1px;padding:6px}}
+.v .gh{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:24px;text-align:left}.tal{background:#F39200;color:#254A74;border-radius:20px;padding:2px 14px;font-weight:700;margin-left:12px}.g .k{border:2px solid #BFDEF0;margin:10px 0}.v #ind button{background:#0086CC}.v #ind{max-width:620px}.v #ind input{width:60%;margin-right:10px}
 [hidden]{display:none!important}.o p{margin:2px 0}.o .bar{height:9px}.v nav{font-size:16px}.v nav button{padding:8px 11px}
 select,textarea{font:inherit;width:100%;padding:10px;border:2px solid #BFDEF0;border-radius:9px;margin:6px 0;color:#254A74;background:#fff}
 label{display:block;margin:6px 0}label input{width:auto;margin-right:8px}.bar{height:14px;background:#0086CC;border-radius:7px;margin-top:6px}
@@ -2399,10 +2400,14 @@ function felt(ph,n,til){const d=el("div"),a=el("input"),q=i;a.maxLength=280;a.pl
  const go=async()=>{const v=a.value.trim();if(!v||b.disabled)return;b.disabled=true;if(await send(q,v,til)){a.value=kladde[n]="";if(til){aaben=null;sidst="";liste()}}b.disabled=false};
  const b=knap("Send",go,"");a.onkeydown=e=>{if(e.key==="Enter")go()};d.append(a,b);return d}
 function laas(){if(V||!D||!Q[i]||Q[i].type==="tekst")return;const har=D.afgivet.includes(i);for(const b of $("ind").querySelectorAll("button"))b.disabled=har;if(har)$("st").textContent="Dit svar er modtaget ✓"}
-function side(){document.body.classList.remove("ingen");document.body.classList.toggle("ops",ops());const q=Q[i],N=Q.length;
+const valgt=new Set(),foldet=new Set();
+function samleboks(){const d=el("div"),n=inp("Navn på gruppen, fx Kommunikation","");n.maxLength=60;
+ d.append(n,knap("Saml valgte",async()=>{if(!valgt.size||!n.value.trim())return $("st").textContent="Sæt flueben ved svarene, og skriv et gruppenavn.";if(await goer(()=>rpc("ws_gruppe",{p_w:W,p_kode:kode,p_ids:[...valgt],p_navn:n.value.trim()}))){valgt.clear();n.value="";sidst="";liste()}},""));return d}
+function side(){valgt.clear();foldet.clear();document.body.classList.remove("ingen");document.body.classList.toggle("ops",ops());const q=Q[i],N=Q.length;
  $("nr").textContent=ops()?D.titel:D.titel+" · spørgsmål "+(i+1)+" af "+N;$("t").textContent=ops()?"Opsamling":q.tekst;
  $("h").textContent=ops()?"Højst 5 tekstsvar pr. spørgsmål, flest stemmer først.":q.hjaelp||"";$("p").textContent=(i+1)+" / "+(V?N+1:N);
  $("f").disabled=i===0;$("n").disabled=i===(V?N:N-1);const I=$("ind");I.textContent="";$("akt").textContent="";$("st").textContent="";aaben=null;sidst="";
+ if(V&&!ops()&&q.type==="tekst"){I.append(samleboks());I.hidden=!vis}else I.hidden=false;
  if(ops())aftaler();else if(!V){const n=i;
   if(q.type==="tekst")I.append(felt("Skriv dit svar",""+i,null));
   else if(q.type==="skala"){const s=el("div",null,"s");for(let v=1;v<=5;v++)s.append(knap(v,()=>send(n,""+v)));I.append(s)}
@@ -2416,23 +2421,33 @@ function fordeling(q,n,liste){const m=q.type==="skala"?["1","2","3","4","5"]:q.v
  if(q.type==="skala"&&a.length)d.append(el("p","Gennemsnit "+(a.reduce((s,x)=>s+ +x.tekst,0)/a.length).toFixed(1).replace(".",",")+" af 5"));
  for(const v of m){const c=a.filter(x=>x.tekst===v).length,p=el("div",v+": "+c),b=el("div",null,"bar");b.style.width=(a.length?c/a.length*100:0)+"%";p.append(b);d.append(p)}d.append(el("p",a.length+" svar"));return d}
 function opsamling(){const L=$("liste"),syn=svar.filter(a=>!a.skjult&&!(a.parent&&(svar.find(p=>p.id===a.parent)||{}).skjult));
- Q.forEach((q,n)=>{const k=el("div",null,"k o");k.append(el("h2",q.tekst));if(q.type!=="tekst")k.append(fordeling(q,n,syn));else{const a=syn.filter(x=>x.q===n&&!x.parent).sort((x,y)=>y.stemmer-x.stemmer),o=el("ol");k.append(el("small",a.length+" svar i alt"),o);
-  for(const x of a.slice(0,5)){const li=el("li",x.tekst+(x.stemmer?" (stemmer: "+x.stemmer+")":""));for(const u of syn.filter(u=>u.parent===x.id))li.append(el("small","↳ "+u.tekst));o.append(li)}}L.append(k)})}
-function liste(){if(!D)return;const q=Q[i],her=ops()?svar:svar.filter(a=>a.q===i),sig=JSON.stringify([i,vis,aaben,her]);if(sig===sidst)return;
+ Q.forEach((q,n)=>{const k=el("div",null,"k o");k.append(el("h2",q.tekst));if(q.type!=="tekst")k.append(fordeling(q,n,syn));else{const alle=syn.filter(x=>x.q===n&&!x.parent),under=x=>syn.filter(u=>u.parent===x.id),o=el("ol");k.append(el("small",alle.length+" svar i alt"),o);
+  const punkter=[...grupper(alle).map(g=>({...g,tekst:g.navn+" ("+g.antal+" svar)"})),...alle.filter(x=>!x.gruppe).map(x=>({tekst:x.tekst,antal:1,stemmer:x.stemmer,under:under(x)}))].sort((x,y)=>y.stemmer-x.stemmer||y.antal-x.antal);
+  for(const x of punkter.slice(0,5)){const li=el("li",x.tekst+(x.stemmer?" – stemmer: "+x.stemmer:""));
+   if(x.svar)for(const m of x.svar){li.append(el("small","• "+m.tekst));for(const u of under(m))li.append(el("small","   ↳ "+u.tekst))}else for(const u of x.under)li.append(el("small","↳ "+u.tekst));o.append(li)}}L.append(k)})}
+function grupper(top){const m=new Map();for(const a of top)if(a.gruppe){if(!m.has(a.gruppe))m.set(a.gruppe,{navn:a.gruppe,svar:[]});m.get(a.gruppe).svar.push(a)}
+ return[...m.values()].map(g=>{const s=g.svar.filter(a=>!a.skjult);return{...g,antal:s.length,stemmer:s.reduce((n,a)=>n+a.stemmer,0)}}).sort((a,b)=>b.antal-a.antal||b.stemmer-a.stemmer)}
+function liste(){if(!D)return;const q=Q[i],her=ops()?svar:svar.filter(a=>a.q===i),sig=JSON.stringify([i,vis,aaben,her,[...foldet]]);if(sig===sidst)return;
  const fokus=document.activeElement,havde=fokus&&$("liste").contains(fokus)&&fokus.tagName==="INPUT";sidst=sig;const L=$("liste");L.textContent="";L.style.columns="";
  if(ops())return opsamling();
+ if(V)$("ind").hidden=q.type==="tekst"&&!vis;
  if(!vis){L.append(el("p",her.filter(a=>!a.parent).length+" svar modtaget. Tryk på Vis svar."));return}
  if(q.type!=="tekst"){if(V){L.style.columns="auto";const k=el("div",null,"k");k.append(fordeling(q,i,svar));L.append(k)}return}
  const top=her.filter(a=>!a.parent);if(V&&q.stem)top.sort((a,b)=>b.stemmer-a.stemmer);else top.reverse();
- for(const a of top){const k=el("div",null,"k"+(a.skjult?" x":"")),r=el("div",null,"r");k.append(el("div",a.tekst));
+ const kort=a=>{const k=el("div",null,"k"+(a.skjult?" x":"")),r=el("div",null,"r");
+  if(V){const l=el("label"),c=el("input");c.type="checkbox";c.checked=valgt.has(a.id);c.onchange=()=>c.checked?valgt.add(a.id):valgt.delete(a.id);l.append(c,a.tekst);k.append(l)}else k.append(el("div",a.tekst));
   for(const u of her.filter(u=>u.parent===a.id)){const d=el("div",u.tekst,"u");if(u.skjult)d.style.opacity=.35;if(V){d.title="Klik for at skjule/vise";d.onclick=()=>goer(()=>vaert("skjul",{id:u.id}))}k.append(d)}
   if(q.stem){const b=knap("▲ "+a.stemmer,()=>goer(()=>rpc("ws_stem",{p_w:W,p_svar:a.id,p_enhed:enhed})),a.stemt?"":"l");b.disabled=V;r.append(b)}
   if(q.uddyb&&!V)r.append(knap("Uddyb",()=>{aaben=aaben===a.id?null:a.id;liste()}));
   if(V)r.append(knap(a.skjult?"Vis":"Skjul",()=>goer(()=>vaert("skjul",{id:a.id}))));
-  k.append(r);if(aaben===a.id)k.append(felt("Skriv en uddybning","u"+a.id,a.id));L.append(k)}
+   k.append(r);if(aaben===a.id)k.append(felt("Skriv en uddybning","u"+a.id,a.id));return k};
+ const G=V?grupper(top):[];
+ for(const g of G){const k=el("div",null,"k g"),aab=foldet.has(g.navn),h=knap((aab?"▾ ":"▸ ")+g.navn,()=>{aab?foldet.delete(g.navn):foldet.add(g.navn);liste()},"gh");h.append(el("span",g.antal,"tal"));h.setAttribute("aria-expanded",aab);k.append(h);
+  if(aab){for(const a of g.svar)k.append(kort(a));k.append(knap("Opløs gruppen",()=>goer(()=>rpc("ws_gruppe",{p_w:W,p_kode:kode,p_ids:g.svar.map(a=>a.id),p_navn:""}))))}L.append(k)}
+ for(const a of top)if(!V||!a.gruppe)L.append(kort(a));
  if(aaben&&(havde||!fokus||fokus.tagName!=="INPUT")){const f=L.querySelector("input");if(f)f.focus({preventScroll:true})}}
 function skift(x){if(!D)return;i=Math.max(0,Math.min(V?Q.length:Q.length-1,i+x));if(V)vis=false;side();scrollTo(0,0)}
-function csv(){const r=[["Spørgsmål","Svar","Uddybning til","Stemmer","Skjult"]];for(const a of svar){const p=svar.find(x=>x.id===a.parent);r.push([Q[a.q].tekst,a.tekst,p?p.tekst:"",a.stemmer,a.skjult?"ja":""])}
+function csv(){const r=[["Spørgsmål","Svar","Uddybning til","Stemmer","Skjult","Gruppe"]];for(const a of svar){const p=svar.find(x=>x.id===a.parent);r.push([Q[a.q].tekst,a.tekst,p?p.tekst:"",a.stemmer,a.skjult?"ja":"",a.gruppe||""])}
  r.push([],["Tiltag","Ansvarlig","Opfølgningsdato"]);for(let n=0;n<9;n+=3)r.push([0,1,2].map(m=>D.aftaler[n+m]||""));
  const t=r.map(x=>x.map(v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(";")).join("\r\n"),l=el("a");l.href=URL.createObjectURL(new Blob(["﻿"+t],{type:"text/csv"}));l.download="workshop-svar.csv";l.click()}
 let koerer=false;
