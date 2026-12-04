@@ -19,8 +19,10 @@ body.v{background:#254A74;color:#fff;font-size:20px}.v main{max-width:none;margi
 select,textarea{font:inherit;width:100%;padding:10px;border:2px solid #BFDEF0;border-radius:9px;margin:6px 0;color:#254A74;background:#fff}
 label{display:block;margin:6px 0}label input{width:auto;margin-right:8px}.bar{height:14px;background:#0086CC;border-radius:7px;margin-top:6px}
 .ingen nav{display:none}.pv{font-size:13px;opacity:.8;margin-top:24px}
+#memo{margin-top:28px;padding:10px 14px;border-left:5px solid #F39200;background:#fff;color:#254A74;font-size:15px;border-radius:6px}
+@media print{#memo{font-size:10pt;border:1px solid #F39200;border-left-width:5px}@page{@bottom-center{content:"Vigtigt: Send ikke personfølsomme oplysninger til tavlen. Skriv heller ikke navne, CPR-numre eller andet, der kan identificere en person.";font-size:7pt}}}
 </style></head><body>
-<main><img id="logo" src="logo.png" alt="Færdselsstyrelsen" onerror="this.remove()"><p id="nr"></p><h1 id="t"></h1><p id="h"></p><div id="ind"></div><p id="st" role="status"></p><div id="liste"></div><div id="akt"></div></main>
+<main><img id="logo" src="logo.png" alt="Færdselsstyrelsen" onerror="this.remove()"><p id="nr"></p><h1 id="t"></h1><p id="h"></p><div id="ind"></div><p id="st" role="status"></p><div id="liste"></div><div id="akt"></div><p id="memo" role="note">Vigtigt: Send ikke personfølsomme oplysninger til tavlen. Skriv heller ikke navne, CPR-numre eller andet, der kan identificere en person.</p></main>
 <div id="side"><h2>Scan og svar</h2><div id="qr"></div><p id="url"></p></div>
 <nav><button class="l" id="f">← Forrige</button><span id="p"></span><button id="n">Næste →</button></nav>
 <script>// qrcode-generator, (c) Kazuhiko Arase, MIT-licens
