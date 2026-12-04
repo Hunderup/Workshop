@@ -2341,7 +2341,11 @@ const vaert=(h,d={})=>rpc("ws_vaert",{p_w:W,p_kode:kode,p_handling:h,p_data:d});
 const base=()=>location.href.split(/[?#]/)[0];
 function besked(t,h=""){document.body.classList.add("ingen");$("nr").textContent="";$("t").textContent=t;$("h").textContent=h;for(const x of["ind","liste","akt"])$(x).textContent=""}
 function login(videre){const A=ADMIN;besked(A?"Log ind":"Workshoppens password",A?"Indtast administratorkoden.":"Indtast passwordet til denne workshop.");const f=el("form"),p=el("input"),b=el("button","Fortsæt");p.type="password";p.setAttribute("aria-label","Password");
- f.append(p,b);f.onsubmit=async e=>{e.preventDefault();kode=p.value;try{await(A?adm("liste"):vaert("tjek"));lager("sessionStorage",NOEGLE,kode);$("st").textContent="";videre()}catch(x){$("st").textContent=x.message==="400"?"Forkert password.":"Ingen forbindelse til databasen ("+x.message+")"}};
+ f.append(p,b);f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;try{
+  if(A){kode=p.value;await adm("liste")}else{const x=await rpc("ws_login",{p_w:W,p_kode:p.value});
+   if(!x.token){p.value="";const laast=x.fejl==="laast";$("st").textContent=laast?"Workshoppen er låst efter 5 forkerte forsøg. En administrator skal låse den op eller give nyt password.":x.fejl==="ingen"?"Workshoppen findes ikke eller mangler password.":"Forkert password. Forsøg tilbage: "+x.tilbage;b.disabled=false;return}
+   kode=x.token}
+  lager("sessionStorage",NOEGLE,kode);$("st").textContent="";videre()}catch(x){$("st").textContent=x.message==="400"?"Forkert password.":"Ingen forbindelse til databasen ("+x.message+")";b.disabled=false}};
  $("ind").append(f);if(!A)$("ind").append(el("p","Glemt det? Administratoren kan give et nyt."),knap("Alle workshops",()=>location.href=base()+"#admin"));p.focus()}
 
 function inp(ph,v,t="input"){const e=el(t);e.placeholder=ph;e.setAttribute("aria-label",ph);e.value=v;return e}
@@ -2362,7 +2366,8 @@ function formular(start,laast){const node=el("div"),felter=[],titel=inp("Titel",
 // ---------- administration ----------
 async function admin(kopi){let L;try{L=await adm("liste")}catch(e){return login(admin)}
  besked("Workshops","Opret en ny, eller gå ind på en eksisterende med dens password.");const I=$("ind");
- for(const w of L){const k=el("div",null,"k"),r=el("div",null,"r");k.append(el("strong",w.titel),el("p",w.antal+" svar · slettes automatisk "+dato(w.slettes)+(w.harpw?"":" · mangler password")));
+ for(const w of L){const k=el("div",null,"k"),r=el("div",null,"r");k.append(el("strong",w.titel),el("p",w.antal+" svar · slettes automatisk "+dato(w.slettes)+(w.harpw?"":" · mangler password")+(w.laast?" · LÅST efter 5 forkerte forsøg":"")));
+  if(w.laast)r.append(knap("Lås op",async()=>{try{await adm("laasop",{w:w.id});await admin()}catch(e){$("st").textContent="Kunne ikke låse op."}},""));
   if(w.harpw)r.append(knap("Åbn tavle",()=>location.href=base()+"?w="+w.id+"#vaert",""),knap("Ret",()=>location.href=base()+"?w="+w.id+"#ret"));
   r.append(knap("Brug som skabelon",()=>admin(w)),knap(w.harpw?"Nyt password":"Sæt password",()=>{const p=pwfelt("Nyt password (mindst 8 tegn)"),q=pwfelt("Gentag password");r.replaceChildren(p,q,knap("Gem password",async()=>{const f=pwfejl(p.value,q.value);if(f)return $("st").textContent=f;try{await adm("nytpw",{w:w.id,pw:p.value});await admin()}catch(e){$("st").textContent="Kunne ikke gemme ("+e.message+")"}},""))}),
    knap("Slet",async()=>{if(confirm("Slet '"+w.titel+"' med alle svar?")){await adm("slet",{w:w.id});admin()}}));k.append(r);I.append(k)}
@@ -2379,7 +2384,7 @@ async function ret(){if(!kode)return login(ret);let d;try{d=await rpc("ws_hent",
  besked("Ret workshop",laast?"Der er svar: du kan rette tekster og tilføje spørgsmål, men ikke fjerne eller skifte type. Nulstil på tavlen for fri redigering.":"Ret det, du vil, og tryk Gem.");
  const F=formular({titel:d.titel,spm:d.spm},laast),dage=inp("Ny frist: antal dage fra i dag (tom = uændret)",""),p=pwfelt("Nyt password (tom = uændret)"),p2=pwfelt("Gentag nyt password");dage.type="number";dage.min=1;dage.max=365;
  const gem=knap("Gem ændringer",async()=>{const x=F.hent(),n=dage.value===""?null:Number(dage.value),f=x.fejl||(n!==null&&!(Number.isInteger(n)&&n>=1&&n<=365)?"Dage skal være mellem 1 og 365.":p.value||p2.value?pwfejl(p.value,p2.value):"");
-  if(f)return $("st").textContent=f;gem.disabled=true;try{await vaert("ret",{titel:x.titel,spm:x.spm,dage:n,pw:p.value});if(p.value){kode=p.value;lager("sessionStorage",NOEGLE,kode)}await ret();$("st").textContent="Gemt ✓"}catch(e){$("st").textContent="Kunne ikke gemme. Genindlæs og prøv igen.";gem.disabled=false}},"");
+  if(f)return $("st").textContent=f;gem.disabled=true;try{await vaert("ret",{titel:x.titel,spm:x.spm,dage:n,pw:p.value});if(p.value){const l=await rpc("ws_login",{p_w:W,p_kode:p.value});kode=l.token||"";lager("sessionStorage",NOEGLE,kode)}await ret();$("st").textContent="Gemt ✓"}catch(e){$("st").textContent="Kunne ikke gemme. Genindlæs og prøv igen.";gem.disabled=false}},"");
  $("ind").append(F.node,el("p","Slettes automatisk "+dato(d.slettes)),dage,p,p2,el("p"),gem,knap("Åbn tavle",()=>location.hash="#vaert"),knap("Alle workshops",()=>location.href=base()+"#admin"))}
 
 // ---------- workshop ----------
